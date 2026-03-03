@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ab Circuit Groups</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #141414;
+    --border: #222;
+    --accent: #e8ff47;
+    --text: #f0f0f0;
+    --muted: #666;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .group-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  .exercises {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exercises li {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: #ccc;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .exercises li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.7rem;
+    top: 3px;
+  }
+
+  .total {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>AB CIRCUIT</h1>
+  <p class="subtitle">21 Groups · 3 Exercises Each</p>
+</header>
+
+<div class="grid" id="grid"></div>
+<p class="total">All 20 unique combinations + 1 bonus rotation</p>
+
+<script>
+const exercises = [
+  "Single Leg Raises",
+  "V-Crunches",
+  "Flutter Kicks",
+  "Bicycle Kicks",
+  "Dead Bugs",
+  "Sit-Ups"
+];
+
+// Generate all C(6,3) = 20 unique combos
+const combos = [];
+for (let i = 0; i < 6; i++)
+  for (let j = i+1; j < 6; j++)
+    for (let k = j+1; k < 6; k++)
+      combos.push([exercises[i], exercises[j], exercises[k]]);
+
+// Add a 21st that's distinct from the 20th (rotate the last combo)
+const last = combos[19];
+const bonus = [last[2], last[0], last[1]]; // same exercises, different lead — conceptually distinct rotation
+// Actually let's pick a fresh-feeling order: use combo[0] reshuffled
+combos.push([combos[0][1], combos[0][2], combos[0][0]]);
+
+const grid = document.getElementById('grid');
+combos.forEach((group, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="group-num">${String(i+1).padStart(2,'0')}</div>
+    <ul class="exercises">
+      ${group.map(e => `<li>${e}</li>`).join('')}
+    </ul>
+  `;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
